@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagrama de Cascada - Seguridad Informática</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+
+        .diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .level {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            width: 100%;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .box {
+            background: #f8f9ff;
+            border: 3px solid;
+            border-radius: 15px;
+            padding: 20px;
+            min-width: 250px;
+            max-width: 350px;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .main-title {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #5a6fd8;
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            min-width: 400px;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .auth { 
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            border-color: #4facfe;
+        }
+
+        .prevention { 
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-color: #ff9a9e;
+        }
+
+        .detection { 
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            border-color: #4facfe;
+        }
+
+        .response { 
+            background: linear-gradient(135deg, #d299c2, #fef9d7);
+            border-color: #d299c2;
+        }
+
+        .detail-box {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .connector {
+            width: 6px;
+            height: 40px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            margin: 10px auto;
+            border-radius: 3px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .connector:hover {
+            transform: scaleX(1.5);
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .connector-label {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #667eea;
+            white-space: nowrap;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .connector:hover .connector-label,
+        .connector.editable .connector-label {
+            opacity: 1;
+        }
+
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            max-width: 200px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px 0;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .editable {
+            background: #fff3cd !important;
+            border: 2px dashed #ffc107 !important;
+        }
+
+        .connector.editable {
+            background: linear-gradient(180deg, #ffc107, #ff9800) !important;
+        }
+
+        .edit-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            z-index: 2000;
+            display: none;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .edit-panel input, .edit-panel textarea, .edit-panel select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: inherit;
+        }
+
+        .edit-panel textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .add-element-btn {
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .level:hover .add-element-btn,
+        .add-element-btn.visible {
+            opacity: 1;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .box.editable:hover .delete-btn {
+            opacity: 1;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .level {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .controls {
+                position: relative;
+                margin-bottom: 20px;
+                max-width: 100%;
+            }
+
+            .btn {
+                font-size: 14px;
+                padding: 10px 15px;
+            }
+        }
+
+        .highlight {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+            50% { box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
+            100% { box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+            border-color: #333;
+        }
+
+        .color-option.selected {
+            border-color: #333;
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <h3>Controles</h3>
+        <button class="btn" onclick="toggleEditMode()">Modo Edición</button>
+        <button class="btn btn-add" onclick="showAddLevelDialog()">+ Nivel</button>
+        <button class="btn" onclick="exportData()">Exportar</button>
+        <button class="btn" onclick="importData()">Importar</button>
+        <button class="btn" onclick="resetDiagram()">Restablecer</button>
+    </div>
+
+    <div class="container">
+        <div class="diagram" id="diagram">
+            <!-- Nivel 1: Título Principal -->
+            <div class="level" data-level="0">
+                <div class="box main-title" data-id="main">
+                    <div class="category-title">SEGURIDAD INFORMÁTICA</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+                <button class="add-element-btn" onclick="showAddElementDialog(this)">+</button>
+            </div>
+            
+            <div class="connector" data-connector="0-1" onclick="editConnector(this)">
+                <div class="connector-label">Implementación</div>
+            </div>
+
+            <!-- Nivel 2: Categorías Principales -->
+            <div class="level" data-level="1">
+                <div class="box auth" data-id="auth">
+                    <div class="category-title">AUTENTICACIÓN</div>
+                    <div class="detail-box">Verificación de identidad de usuarios y sistemas mediante credenciales, biometría y certificados digitales.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box prevention" data-id="prevention">
+                    <div class="category-title">PREVENCIÓN</div>
+                    <div class="detail-box">Implementación de medidas proactivas para evitar vulnerabilidades y ataques antes de que ocurran.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box detection" data-id="detection">
+                    <div class="category-title">DETECCIÓN</div>
+                    <div class="detail-box">Monitoreo continuo y análisis de actividades para identificar amenazas y comportamientos anómalos.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box response" data-id="response">
+                    <div class="category-title">RESPUESTA</div>
+                    <div class="detail-box">Procedimientos y acciones inmediatas para contener, mitigar y recuperarse de incidentes de seguridad.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+                <button class="add-element-btn" onclick="showAddElementDialog(this)">+</button>
+            </div>
+
+            <div class="connector" data-connector="1-2" onclick="editConnector(this)">
+                <div class="connector-label">Componentes</div>
+            </div>
+
+            <!-- Nivel 3: Subcategorías -->
+            <div class="level" data-level="2">
+                <div class="box auth" data-id="auth1">
+                    <div class="category-title">Multi-Factor</div>
+                    <div class="detail-box">Implementación de múltiples capas de autenticación: algo que sabes, algo que tienes, algo que eres.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box auth" data-id="auth2">
+                    <div class="category-title">Single Sign-On</div>
+                    <div class="detail-box">Sistema unificado de autenticación que permite acceso a múltiples aplicaciones con una sola credencial.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box prevention" data-id="prev1">
+                    <div class="category-title">Firewall</div>
+                    <div class="detail-box">Barrera de protección que controla el tráfico de red basado en reglas de seguridad predefinidas.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box prevention" data-id="prev2">
+                    <div class="category-title">Antivirus</div>
+                    <div class="detail-box">Software especializado en detectar, prevenir y eliminar malware y amenazas conocidas.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box detection" data-id="det1">
+                    <div class="category-title">SIEM</div>
+                    <div class="detail-box">Sistema de gestión de eventos e información de seguridad para correlación y análisis en tiempo real.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box detection" data-id="det2">
+                    <div class="category-title">IDS/IPS</div>
+                    <div class="detail-box">Sistemas de detección y prevención de intrusiones que monitorizan actividades sospechosas.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box response" data-id="resp1">
+                    <div class="category-title">Plan de Contingencia</div>
+                    <div class="detail-box">Procedimientos estructurados para responder efectivamente a diferentes tipos de incidentes de seguridad.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box response" data-id="resp2">
+                    <div class="category-title">Forensia Digital</div>
+                    <div class="detail-box">Análisis especializado para investigar incidentes, preservar evidencias y determinar causas.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+                <button class="add-element-btn" onclick="showAddElementDialog(this)">+</button>
+            </div>
+
+            <div class="connector" data-connector="2-3" onclick="editConnector(this)">
+                <div class="connector-label">Detalles</div>
+            </div>
+
+            <!-- Nivel 4: Detalles Específicos -->
+            <div class="level" data-level="3">
+                <div class="box auth" data-id="detail1">
+                    <div class="detail-box">Tokens físicos, aplicaciones móviles, biometría dactilar, reconocimiento facial, autenticación por voz.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box prevention" data-id="detail2">
+                    <div class="detail-box">Filtrado de paquetes, inspección profunda, reglas de aplicación, prevención de DDoS, control de acceso.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box detection" data-id="detail3">
+                    <div class="detail-box">Correlación de eventos, análisis de comportamiento, alertas automáticas, dashboards de monitoreo.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+
+                <div class="box response" data-id="detail4">
+                    <div class="detail-box">Aislamiento de sistemas, comunicación con stakeholders, documentación de incidentes, lecciones aprendidas.</div>
+                    <button class="delete-btn" onclick="deleteElement(this)">&times;</button>
+                </div>
+                <button class="add-element-btn" onclick="showAddElementDialog(this)">+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel de Edición de Elementos -->
+    <div class="edit-panel" id="editPanel">
+        <button class="close-btn" onclick="closeEditPanel()">&times;</button>
+        <h3 id="editPanelTitle">Editar Elemento</h3>
+        <input type="text" id="editTitle" placeholder="Título">
+        <textarea id="editContent" placeholder="Contenido"></textarea>
+        
+        <label for="editCategory">Categoría:</label>
+        <select id="editCategory">
+            <option value="main-title">Principal</option>
+            <option value="auth">Autenticación</option>
+            <option value="prevention">Prevención</option>
+            <option value="detection">Detección</option>
+            <option value="response">Respuesta</option>
+        </select>
+
+        <label>Color del elemento:</label>
+        <div class="color-picker">
+            <div class="color-option" style="background: linear-gradient(135deg, #667eea, #764ba2);" data-class="main-title"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #a8edea, #fed6e3);" data-class="auth"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #ffecd2, #fcb69f);" data-class="prevention"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #a8edea, #fed6e3);" data-class="detection"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #d299c2, #fef9d7);" data-class="response"></div>
+        </div>
+
+        <button class="btn" onclick="saveEdit()">Guardar</button>
+        <button class="btn" onclick="closeEditPanel()">Cancelar</button>
+    </div>
+
+    <!-- Panel de Edición de Conectores -->
+    <div class="edit-panel" id="connectorPanel">
+        <button class="close-btn" onclick="closeConnectorPanel()">&times;</button>
+        <h3>Editar Conector</h3>
+        <input type="text" id="connectorLabel" placeholder="Etiqueta del conector">
+        <input type="range" id="connectorHeight" min="20" max="100" value="40" oninput="updateConnectorHeight(this.value)">
+        <label>Altura: <span id="heightValue">40</span>px</label>
+        
+        <button class="btn" onclick="saveConnector()">Guardar</button>
+        <button class="btn" onclick="closeConnectorPanel()">Cancelar</button>
+    </div>
+
+    <!-- Panel de Agregar Elemento -->
+    <div class="edit-panel" id="addElementPanel">
+        <button class="close-btn" onclick="closeAddElementPanel()">&times;</button>
+        <h3>Agregar Nuevo Elemento</h3>
+        <input type="text" id="newElementTitle" placeholder="Título">
+        <textarea id="newElementContent" placeholder="Contenido"></textarea>
+        
+        <label for="newElementCategory">Categoría:</label>
+        <select id="newElementCategory">
+            <option value="main-title">Principal</option>
+            <option value="auth">Autenticación</option>
+            <option value="prevention">Prevención</option>
+            <option value="detection">Detección</option>
+            <option value="response">Respuesta</option>
+        </select>
+
+        <button class="btn" onclick="addNewElement()">Agregar</button>
+        <button class="btn" onclick="closeAddElementPanel()">Cancelar</button>
+    </div>
+
+    <script>
+        let editMode = false;
+        let currentEditElement = null;
+        let currentEditConnector = null;
+        let currentLevel = null;
+        let elementCounter = 1000;
+
+        // Datos por defecto para restaurar
+        const defaultData = {
+            main: { title: "SEGURIDAD INFORMÁTICA", content: "", category: "main-title" },
+            auth: { title: "AUTENTICACIÓN", content: "Verificación de identidad de usuarios y sistemas mediante credenciales, biometría y certificados digitales.", category: "auth" },
+            prevention: { title: "PREVENCIÓN", content: "Implementación de medidas proactivas para evitar vulnerabilidades y ataques antes de que ocurran.", category: "prevention" },
+            detection: { title: "DETECCIÓN", content: "Monitoreo continuo y análisis de actividades para identificar amenazas y comportamientos anómalos.", category: "detection" },
+            response: { title: "RESPUESTA", content: "Procedimientos y acciones inmediatas para contener, mitigar y recuperarse de incidentes de seguridad.", category: "response" },
+            auth1: { title: "Multi-Factor", content: "Implementación de múltiples capas de autenticación: algo que sabes, algo que tienes, algo que eres.", category: "auth" },
+            auth2: { title: "Single Sign-On", content: "Sistema unificado de autenticación que permite acceso a múltiples aplicaciones con una sola credencial.", category: "auth" },
+            prev1: { title: "Firewall", content: "Barrera de protección que controla el tráfico de red basado en reglas de seguridad predefinidas.", category: "prevention" },
+            prev2: { title: "Antivirus", content: "Software especializado en detectar, prevenir y eliminar malware y amenazas conocidas.", category: "prevention" },
+            det1: { title: "SIEM", content: "Sistema de gestión de eventos e información de seguridad para correlación y análisis en tiempo real.", category: "detection" },
+            det2: { title: "IDS/IPS", content: "Sistemas de detección y prevención de intrusiones que monitorizan actividades sospechosas.", category: "detection" },
+            resp1: { title: "Plan de Contingencia", content: "Procedimientos estructurados para responder efectivamente a diferentes tipos de incidentes de seguridad.", category: "response" },
+            resp2: { title: "Forensia Digital", content: "Análisis especializado para investigar incidentes, preservar evidencias y determinar causas.", category: "response" },
+            detail1: { title: "", content: "Tokens físicos, aplicaciones móviles, biometría dactilar, reconocimiento facial, autenticación por voz.", category: "auth" },
+            detail2: { title: "", content: "Filtrado de paquetes, inspección profunda, reglas de aplicación, prevención de DDoS, control de acceso.", category: "prevention" },
+            detail3: { title: "", content: "Correlación de eventos, análisis de comportamiento, alertas automáticas, dashboards de monitoreo.", category: "detection" },
+            detail4: { title: "", content: "Aislamiento de sistemas, comunicación con stakeholders, documentación de incidentes, lecciones aprendidas.", category: "response" }
+        };
+
+        function toggleEditMode() {
+            editMode = !editMode;
+            const boxes = document.querySelectorAll('.box');
+            const connectors = document.querySelectorAll('.connector');
+            const addBtns = document.querySelectorAll('.add-element-btn');
+            
+            boxes.forEach(box => {
+                if (editMode) {
+                    box.classList.add('editable');
+                    box.addEventListener('click', openEditPanel);
+                } else {
+                    box.classList.remove('editable');
+                    box.removeEventListener('click', openEditPanel);
+                }
+            });
+
+            connectors.forEach(connector => {
+                if (editMode) {
+                    connector.classList.add('editable');
+                } else {
+                    connector.classList.remove('editable');
+                }
+            });
+
+            addBtns.forEach(btn => {
+                if (editMode) {
+                    btn.classList.add('visible');
+                } else {
+                    btn.classList.remove('visible');
+                }
+            });
+
+            // Actualizar texto del botón
+            event.target.textContent = editMode ? 'Salir Edición' : 'Modo Edición';
+        }
+
+        function openEditPanel(event) {
+            if (!editMode) return;
+            event.stopPropagation();
+            
+            currentEditElement = event.currentTarget;
+            const titleElement = currentEditElement.querySelector('.category-title');
+            const contentElement = currentEditElement.querySelector('.detail-box');
+            
+            document.getElementById('editTitle').value = titleElement ? titleElement.textContent : '';
+            document.getElementById('editContent').value = contentElement ? contentElement.textContent : '';
+            
+            // Set category
+            const category = Array.from(currentEditElement.classList).find(cls => 
+                ['main-title', 'auth', 'prevention', 'detection', 'response'].includes(cls)
+            );
+            document.getElementById('editCategory').value = category || 'auth';
+            
+            // Highlight selected color
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+            const colorOpt = document.querySelector(`[data-class="${category}"]`);
+            if (colorOpt) colorOpt.classList.add('selected');
+            
+            document.getElementById('editPanelTitle').textContent = 'Editar Elemento';
+            document.getElementById('editPanel').style.display = 'block';
+        }
+
+        function closeEditPanel() {
+            document.getElementById('editPanel').style.display = 'none';
+            currentEditElement = null;
+        }
+
+        function saveEdit() {
+            if (!currentEditElement) return;
+
+            const newTitle = document.getElementById('editTitle').value;
+            const newContent = document.getElementById('editContent').value;
+            const newCategory = document.getElementById('editCategory').value;
+
+            const titleElement = currentEditElement.querySelector('.category-title');
+            const contentElement = currentEditElement.querySelector('.detail-box');
+
+            if (titleElement) titleElement.textContent = newTitle;
+            if (contentElement) {
+                contentElement.textContent = newContent;
+            } else if (newContent) {
+                const detailDiv = document.createElement('div');
+                detailDiv.className = 'detail-box';
+                detailDiv.textContent = newContent;
+                currentEditElement.appendChild(detailDiv);
+            }
+
+            // Update category class
+            currentEditElement.className = `box ${newCategory} editable`;
+
+            // Efecto visual de guardado
+            currentEditElement.classList.add('highlight');
+            setTimeout(() => {
+                currentEditElement.classList.remove('highlight');
+            }, 2000);
+
+            closeEditPanel();
+        }
+
+        function editConnector(connector) {
+            if (!editMode) return;
+            
+            currentEditConnector = connector;
+            const label = connector.querySelector('.connector-label');
+            const height = connector.style.height || '40px';
+            
+            document.getElementById('connectorLabel').value = label ? label.textContent : '';
+            document.getElementById('connectorHeight').value = parseInt(height);
+            document.getElementById('heightValue').textContent = parseInt(height);
+            document.getElementById('connectorPanel').style.display = 'block';
+        }
+
+        function closeConnectorPanel() {
+            document.getElementById('connectorPanel').style.display = 'none';
+            currentEditConnector = null;
+        }
+
+        function updateConnectorHeight(value) {
+            document.getElementById('heightValue').textContent = value;
+            if (currentEditConnector) {
+                currentEditConnector.style.height = value + 'px';
+            }
+        }
+
+        function saveConnector() {
+            if (!currentEditConnector) return;
+
+            const newLabel = document.getElementById('connectorLabel').value;
+            const newHeight = document.getElementById('connectorHeight').value;
+
+            let labelElement = currentEditConnector.querySelector('.connector-label');
+            if (!labelElement && newLabel) {
+                labelElement = document.createElement('div');
+                labelElement.className = 'connector-label';
+                currentEditConnector.appendChild(labelElement);
+            }
+            
+            if (labelElement) {
+                labelElement.textContent = newLabel;
+            }
+
+            currentEditConnector.style.height = newHeight + 'px';
+
+            closeConnectorPanel();
+        }
+
+        function showAddElementDialog(btn) {
+            if (!editMode) return;
+            
+            currentLevel = btn.parentElement;
+            document.getElementById('newElementTitle').value = '';
+            document.getElementById('newElementContent').value = '';
+            document.getElementById('newElementCategory').value = 'auth';
+            document.getElementById('addElementPanel').style.display = 'block';
+        }
+
+        function closeAddElementPanel() {
+            document.getElementById('addElementPanel').style.display = 'none';
+            currentLevel = null;
+        }
+
+        function addNewElement() {
+            if (!currentLevel) return;
+
+            const title = document.getElementById('newElementTitle').value;
+            const content = document.getElementById('newElementContent').value;
+            const category = document.getElementById('newElementCategory').value;
+
+            if (!title && !content) {
+                alert('Por favor ingresa al menos un título o contenido');
+                return;
+            }
+
+            const newBox = document.createElement('div');
+            newBox.className = `box ${category}`;
+            newBox.setAttribute('data-id', `element_${elementCounter++}`);
+            
+            if (title) {
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'category-title';
+                titleDiv.textContent = title;
+                newBox.appendChild(titleDiv);
+            }
+            
+            if (content) {
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'detail-box';
+                contentDiv.textContent = content;
+                newBox.appendChild(contentDiv);
+            }
+
+            // Add delete button
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '&times;';
+            deleteBtn.onclick = function() { deleteElement(this); };
+            newBox.appendChild(deleteBtn);
+
+            // Insert before the add button
+            const addBtn = currentLevel.querySelector('.add-element-btn');
+            currentLevel.insertBefore(newBox, addBtn);
+
+            // Add event listeners if in edit mode
+            if (editMode) {
+                newBox.classList.add('editable');
+                newBox.addEventListener('click', openEditPanel);
+            }
+
+            // Animation effect
+            newBox.style.opacity = '0';
+            newBox.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                newBox.style.transition = 'all 0.5s ease';
+                newBox.style.opacity = '1';
+                newBox.style.transform = 'scale(1)';
+            }, 100);
+
+            closeAddElementPanel();
+        }
+
+        function deleteElement(btn) {
+            if (!editMode) return;
+            
+            if (confirm('¿Estás seguro de que quieres eliminar este elemento?')) {
+                const element = btn.parentElement;
+                element.style.transition = 'all 0.3s ease';
+                element.style.opacity = '0';
+                element.style.transform = 'scale(0.8)';
+                
+                setTimeout(() => {
+                    element.remove();
+                }, 300);
+            }
+        }
+
+        function showAddLevelDialog() {
+            const levelCount = document.querySelectorAll('.level').length;
+            const newLevelNum = levelCount;
+            
+            // Create new level
+            const newLevel = document.createElement('div');
+            newLevel.className = 'level';
+            newLevel.setAttribute('data-level', newLevelNum);
+            
+            // Add sample element
+            const sampleBox = document.createElement('div');
+            sampleBox.className = 'box auth';
+            sampleBox.setAttribute('data-id', `level_${newLevelNum}_element_${elementCounter++}`);
+            
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'category-title';
+            titleDiv.textContent = 'NUEVO ELEMENTO';
+            sampleBox.appendChild(titleDiv);
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'detail-box';
+            contentDiv.textContent = 'Haz clic para editar este elemento y personalizar su contenido.';
+            sampleBox.appendChild(contentDiv);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '&times;';
+            deleteBtn.onclick = function() { deleteElement(this); };
+            sampleBox.appendChild(deleteBtn);
+
+            newLevel.appendChild(sampleBox);
+
+            // Add element button
+            const addBtn = document.createElement('button');
+            addBtn.className = 'add-element-btn';
+            addBtn.innerHTML = '+';
+            addBtn.onclick = function() { showAddElementDialog(this); };
+            newLevel.appendChild(addBtn);
+
+            // Create connector above the new level
+            const connector = document.createElement('div');
+            connector.className = 'connector';
+            connector.setAttribute('data-connector', `${newLevelNum-1}-${newLevelNum}`);
+            connector.onclick = function() { editConnector(this); };
+            
+            const connectorLabel = document.createElement('div');
+            connectorLabel.className = 'connector-label';
+            connectorLabel.textContent = 'Conexión';
+            connector.appendChild(connectorLabel);
+
+            // Insert into diagram
+            const diagram = document.getElementById('diagram');
+            diagram.appendChild(connector);
+            diagram.appendChild(newLevel);
+
+            // Apply edit mode if active
+            if (editMode) {
+                sampleBox.classList.add('editable');
+                sampleBox.addEventListener('click', openEditPanel);
+                connector.classList.add('editable');
+                addBtn.classList.add('visible');
+            }
+
+            // Animation
+            newLevel.style.opacity = '0';
+            newLevel.style.transform = 'translateY(20px)';
+            connector.style.opacity = '0';
+            
+            setTimeout(() => {
+                newLevel.style.transition = 'all 0.5s ease';
+                connector.style.transition = 'all 0.5s ease';
+                newLevel.style.opacity = '1';
+                newLevel.style.transform = 'translateY(0)';
+                connector.style.opacity = '1';
+            }, 100);
+        }
+
+        function exportData() {
+            const data = {
+                elements: {},
+                connectors: {},
+                structure: []
+            };
+            
+            // Export elements
+            const boxes = document.querySelectorAll('.box[data-id]');
+            boxes.forEach(box => {
+                const id = box.getAttribute('data-id');
+                const titleElement = box.querySelector('.category-title');
+                const contentElement = box.querySelector('.detail-box');
+                const category = Array.from(box.classList).find(cls => 
+                    ['main-title', 'auth', 'prevention', 'detection', 'response'].includes(cls)
+                );
+                
+                data.elements[id] = {
+                    title: titleElement ? titleElement.textContent : '',
+                    content: contentElement ? contentElement.textContent : '',
+                    category: category || 'auth'
+                };
+            });
+
+            // Export connectors
+            const connectors = document.querySelectorAll('.connector[data-connector]');
+            connectors.forEach(connector => {
+                const id = connector.getAttribute('data-connector');
+                const label = connector.querySelector('.connector-label');
+                const height = connector.style.height || '40px';
+                
+                data.connectors[id] = {
+                    label: label ? label.textContent : '',
+                    height: parseInt(height)
+                };
+            });
+
+            // Export structure
+            const levels = document.querySelectorAll('.level[data-level]');
+            levels.forEach(level => {
+                const levelNum = level.getAttribute('data-level');
+                const elements = Array.from(level.querySelectorAll('.box[data-id]')).map(box => 
+                    box.getAttribute('data-id')
+                );
+                
+                data.structure.push({
+                    level: parseInt(levelNum),
+                    elements: elements
+                });
+            });
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'diagrama-seguridad-completo.json';
+            link.click();
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        loadCompleteData(data);
+                        alert('Datos importados correctamente');
+                    } catch (error) {
+                        // Try legacy format
+                        try {
+                            const legacyData = JSON.parse(e.target.result);
+                            loadData(legacyData);
+                            alert('Datos importados correctamente (formato legacy)');
+                        } catch (legacyError) {
+                            alert('Error al importar el archivo: ' + error.message);
+                        }
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function loadCompleteData(data) {
+            // Clear existing diagram
+            const diagram = document.getElementById('diagram');
+            diagram.innerHTML = '';
+
+            if (data.structure && data.elements && data.connectors) {
+                // Rebuild structure
+                data.structure.forEach((levelData, index) => {
+                    // Create level
+                    const level = document.createElement('div');
+                    level.className = 'level';
+                    level.setAttribute('data-level', levelData.level);
+
+                    // Add elements to level
+                    levelData.elements.forEach(elementId => {
+                        if (data.elements[elementId]) {
+                            const element = createElementFromData(elementId, data.elements[elementId]);
+                            level.appendChild(element);
+                        }
+                    });
+
+                    // Add element button
+                    const addBtn = document.createElement('button');
+                    addBtn.className = 'add-element-btn';
+                    addBtn.innerHTML = '+';
+                    addBtn.onclick = function() { showAddElementDialog(this); };
+                    level.appendChild(addBtn);
+
+                    diagram.appendChild(level);
+
+                    // Add connector if not the last level
+                    if (index < data.structure.length - 1) {
+                        const connectorId = `${levelData.level}-${data.structure[index + 1].level}`;
+                        const connector = createConnectorFromData(connectorId, data.connectors[connectorId] || {});
+                        diagram.appendChild(connector);
+                    }
+                });
+            }
+        }
+
+        function createElementFromData(id, elementData) {
+            const box = document.createElement('div');
+            box.className = `box ${elementData.category}`;
+            box.setAttribute('data-id', id);
+            
+            if (elementData.title) {
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'category-title';
+                titleDiv.textContent = elementData.title;
+                box.appendChild(titleDiv);
+            }
+            
+            if (elementData.content) {
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'detail-box';
+                contentDiv.textContent = elementData.content;
+                box.appendChild(contentDiv);
+            }
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '&times;';
+            deleteBtn.onclick = function() { deleteElement(this); };
+            box.appendChild(deleteBtn);
+
+            return box;
+        }
+
+        function createConnectorFromData(id, connectorData) {
+            const connector = document.createElement('div');
+            connector.className = 'connector';
+            connector.setAttribute('data-connector', id);
+            connector.onclick = function() { editConnector(this); };
+            
+            if (connectorData.height) {
+                connector.style.height = connectorData.height + 'px';
+            }
+
+            if (connectorData.label) {
+                const label = document.createElement('div');
+                label.className = 'connector-label';
+                label.textContent = connectorData.label;
+                connector.appendChild(label);
+            }
+
+            return connector;
+        }
+
+        function loadData(data) {
+            // Legacy support for old format
+            Object.keys(data).forEach(id => {
+                const box = document.querySelector(`[data-id="${id}"]`);
+                if (!box) return;
+
+                const titleElement = box.querySelector('.category-title');
+                const contentElement = box.querySelector('.detail-box');
+
+                if (titleElement && data[id].title) {
+                    titleElement.textContent = data[id].title;
+                }
+                
+                if (contentElement && data[id].content) {
+                    contentElement.textContent = data[id].content;
+                } else if (data[id].content && !contentElement) {
+                    const detailDiv = document.createElement('div');
+                    detailDiv.className = 'detail-box';
+                    detailDiv.textContent = data[id].content;
+                    box.appendChild(detailDiv);
+                }
+
+                if (data[id].category) {
+                    box.className = `box ${data[id].category}`;
+                }
+            });
+        }
+
+        function resetDiagram() {
+            if (confirm('¿Estás seguro de que quieres restablecer el diagrama a los valores por defecto?')) {
+                location.reload(); // Simple reset by reloading
+            }
+        }
+
+        // Color picker functionality
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('color-option')) {
+                document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+                e.target.classList.add('selected');
+                
+                const category = e.target.getAttribute('data-class');
+                document.getElementById('editCategory').value = category;
+            }
+        });
+
+        // Efectos de animación al cargar la página
+        window.addEventListener('load', () => {
+            const boxes = document.querySelectorAll('.box');
+            const connectors = document.querySelectorAll('.connector');
+            
+            boxes.forEach((box, index) => {
+                setTimeout(() => {
+                    box.style.opacity = '0';
+                    box.style.transform = 'translateY(20px)';
+                    box.style.transition = 'all 0.6s ease';
+                    
+                    setTimeout(() => {
+                        box.style.opacity = '1';
+                        box.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 100);
+            });
+
+            connectors.forEach((connector, index) => {
+                setTimeout(() => {
+                    connector.style.opacity = '0';
+                    setTimeout(() => {
+                        connector.style.transition = 'all 0.4s ease';
+                        connector.style.opacity = '1';
+                    }, 100);
+                }, (boxes.length + index) * 100);
+            });
+        });
+    </script>
+</body>
+</html>
